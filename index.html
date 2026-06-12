@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slate</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+
+  <body>
+    <!-- Draggable region behind the macOS traffic lights -->
+    <div class="titlebar" data-tauri-drag-region></div>
+
+    <div id="editor" class="editor"></div>
+
+    <div class="statusbar" id="statusbar">
+      <span class="status-saved" id="status-saved"></span>
+      <span class="status-count" id="status-count"></span>
+    </div>
+  </body>
+</html>

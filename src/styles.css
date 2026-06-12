@@ -1,0 +1,219 @@
+/* ============================================================================
+   Slate — warm & literary theme
+   Colors live here as CSS variables so the editor (CodeMirror theme) can read
+   them via var(); switching Paper <-> Night is a pure variable swap, no reload.
+   ============================================================================ */
+
+:root {
+  /* Typography — literary serif body, refined mono for code. iA Writer fonts
+     are listed first; if vendored into /fonts they activate automatically. */
+  --font-body: "iA Writer Quattro", "Newsreader", "Iowan Old Style",
+    "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+  --font-mono: "iA Writer Mono", "SF Mono", ui-monospace, "JetBrains Mono",
+    Menlo, Consolas, monospace;
+
+  --font-size: 18px;
+  --line-height: 1.7;
+  --measure: 68ch; /* comfortable reading width */
+
+  /* Paper (light) palette — a warm sheet, never pure white. */
+  --bg: #faf8f3;
+  --bg-raised: #f3efe6;
+  --text: #2b2b2b;
+  --text-soft: #6b665d;
+  --muted: #a8a29a; /* syntax markers, faint chrome */
+  --rule: #e7e1d5;
+  --accent: #b3613a; /* warm terracotta — caret, links, marks */
+  --accent-soft: #cf9b7f;
+  --selection: #e9e2d0;
+  --code-bg: #f0ebe0;
+  --shadow: 0 12px 40px rgba(60, 45, 30, 0.16);
+
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  /* Night — warm charcoal, easy on the eyes. */
+  --bg: #1c1b19;
+  --bg-raised: #26241f;
+  --text: #d8d4ca;
+  --text-soft: #9b958a;
+  --muted: #6b665d;
+  --rule: #322f29;
+  --accent: #d98f5f;
+  --accent-soft: #a96b42;
+  --selection: #3a352c;
+  --code-bg: #26241f;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-synthesis: weight style;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Draggable strip behind the inset traffic lights. */
+.titlebar {
+  height: 30px;
+  flex: 0 0 auto;
+  width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Focus mode: dim everything but the line under the caret. */
+.editor.focus-mode .cm-line {
+  opacity: 0.3;
+  transition: opacity 0.25s ease;
+}
+.editor.focus-mode .cm-activeLine {
+  opacity: 1;
+}
+
+/* ---- Status bar: peripheral, fades when idle ---- */
+.statusbar {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+body.show-status .statusbar {
+  opacity: 1;
+}
+
+.status-saved {
+  color: var(--accent-soft);
+}
+
+/* ---- Command palette ---- */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 18vh;
+  background: rgba(20, 16, 10, 0.18);
+  z-index: 50;
+  opacity: 0;
+  animation: palette-fade 0.12s ease forwards;
+}
+
+[data-theme="night"] .palette-backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+@keyframes palette-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+.palette {
+  width: min(540px, 86vw);
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transform: translateY(-6px);
+  animation: palette-rise 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+@keyframes palette-rise {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.palette input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.palette input::placeholder {
+  color: var(--muted);
+}
+
+.palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.palette-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.palette-item .hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.palette-item.active {
+  background: var(--selection);
+}
+
+/* Respect users who prefer less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .palette,
+  .palette-backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
