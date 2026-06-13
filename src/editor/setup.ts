@@ -42,10 +42,11 @@ const slateTheme = EditorView.theme({
     borderLeftColor: "var(--accent)",
     borderLeftWidth: "2px",
   },
-  ".cm-selectionBackground, ::selection": { backgroundColor: "var(--selection)" },
-  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
-    backgroundColor: "var(--selection)",
-  },
+  // !important so our warm selection beats CodeMirror's high-specificity, light-mode default
+  // (otherwise Night mode shows a blinding lavender selection).
+  "& .cm-selectionBackground": { background: "var(--selection) !important" },
+  "&.cm-focused .cm-selectionBackground": { background: "var(--selection) !important" },
+  "& .cm-content ::selection": { background: "var(--selection)" },
   ".cm-activeLine": { backgroundColor: "transparent" },
   ".cm-placeholder": { color: "var(--muted)", fontStyle: "italic" },
 

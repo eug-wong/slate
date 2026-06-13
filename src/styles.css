@@ -72,6 +72,7 @@
   --selection: #e9e2d0;
   --code-bg: #f0ebe0;
   --shadow: 0 12px 40px rgba(60, 45, 30, 0.16);
+  --scrollbar: rgba(120, 110, 95, 0.3);
 
   color-scheme: light;
 }
@@ -89,6 +90,7 @@
   --selection: #3a352c;
   --code-bg: #26241f;
   --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --scrollbar: rgba(190, 180, 165, 0.22);
 
   color-scheme: dark;
 }
@@ -136,6 +138,43 @@ body {
 .cm-cursor,
 .cm-dropCursor {
   transition: left 60ms ease-out, top 60ms ease-out;
+}
+
+/* Thin, embedded scrollbar — no track, no arrows. scrollbar-gutter keeps the
+   space reserved so text never shifts when the bar appears/disappears. */
+.cm-scroller {
+  scrollbar-gutter: stable;
+}
+.cm-scroller::-webkit-scrollbar,
+.palette-list::-webkit-scrollbar,
+.cheatsheet::-webkit-scrollbar {
+  width: 11px;
+}
+.cm-scroller::-webkit-scrollbar-track,
+.palette-list::-webkit-scrollbar-track,
+.cheatsheet::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cm-scroller::-webkit-scrollbar-thumb,
+.palette-list::-webkit-scrollbar-thumb,
+.cheatsheet::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.cm-scroller::-webkit-scrollbar-thumb:hover,
+.palette-list::-webkit-scrollbar-thumb:hover,
+.cheatsheet::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-soft);
+}
+.cm-scroller::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.cm-scroller::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* Focus mode: dim everything but the line under the caret. */
