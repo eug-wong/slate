@@ -21,7 +21,8 @@
         "minHeight": 360,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "backgroundColor": "#faf8f3"
+        "backgroundColor": "#faf8f3",
+        "visible": false
       }
     ],
     "security": {

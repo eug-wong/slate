@@ -1,3 +1,47 @@
+/* iA Writer Quattro (body) + Mono (code) — SIL OFL, vendored in ./fonts. */
+@font-face {
+  font-family: "iA Writer Quattro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/iAWriterQuattroS-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "iA Writer Quattro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/iAWriterQuattroS-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "iA Writer Quattro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/iAWriterQuattroS-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "iA Writer Quattro";
+  font-style: italic;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/iAWriterQuattroS-BoldItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "iA Writer Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("./fonts/iAWriterMonoS-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "iA Writer Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url("./fonts/iAWriterMonoS-Bold.woff2") format("woff2");
+}
+
 /* ============================================================================
    Slate — warm & literary theme
    Colors live here as CSS variables so the editor (CodeMirror theme) can read
@@ -85,6 +129,13 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Smooth caret: glide between positions instead of snapping. The global
+   reduced-motion rule below disables this. */
+.cm-cursor,
+.cm-dropCursor {
+  transition: left 60ms ease-out, top 60ms ease-out;
 }
 
 /* Focus mode: dim everything but the line under the caret. */

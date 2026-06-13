@@ -85,8 +85,13 @@ function buildDecorations(view: EditorView): { deco: DecorationSet; atomic: Deco
   const atom: Range<Decoration>[] = [];
   const doc = view.state.doc;
   const active = activeRanges(view);
+  // Block reveal: caret is on the construct's logical line (headings, quotes, list marks).
   const isActive = (from: number, to: number) =>
     active.some((a) => from <= a.to && to >= a.from);
+  // Inline reveal: caret is *within or touching* this specific construct, so a long
+  // paragraph only un-hides the markup you're actually editing — not the whole line.
+  const caretTouches = (from: number, to: number) =>
+    view.state.selection.ranges.some((r) => r.from <= to && r.to >= from);
 
   const hide = (from: number, to: number) => {
     if (from >= to) return;
@@ -100,9 +105,9 @@ function buildDecorations(view: EditorView): { deco: DecorationSet; atomic: Deco
   const lineClass = (pos: number, cls: string) =>
     all.push(Decoration.line({ class: cls }).range(doc.lineAt(pos).from));
 
-  /** A syntax marker: faint while its line is being edited, hidden otherwise. */
-  const marker = (from: number, to: number, eatSpace = false) => {
-    if (isActive(from, to)) {
+  /** A syntax marker: faint when revealed (being edited), hidden otherwise. */
+  const showOrHide = (from: number, to: number, reveal: boolean, eatSpace = false) => {
+    if (reveal) {
       all.push(markerMark.range(from, to));
     } else {
       let end = to;
@@ -129,17 +134,20 @@ function buildDecorations(view: EditorView): { deco: DecorationSet; atomic: Deco
 
         switch (name) {
           case "HeaderMark":
-            marker(nf, nt, true);
+            showOrHide(nf, nt, isActive(nf, nt), true);
             break;
           case "EmphasisMark":
           case "CodeMark":
           case "StrikethroughMark":
           case "LinkMark":
-          case "URL":
-            marker(nf, nt);
+          case "URL": {
+            // Reveal only when the caret is inside the enclosing inline construct.
+            const p = node.node.parent;
+            showOrHide(nf, nt, caretTouches(p ? p.from : nf, p ? p.to : nt));
             break;
+          }
           case "QuoteMark":
-            marker(nf, nt, true);
+            showOrHide(nf, nt, isActive(nf, nt), true);
             break;
 
           case "StrongEmphasis":

@@ -1,6 +1,14 @@
-# Slate
+<p align="center">
+  <img src="assets/icon.png" width="104" alt="Slate icon" />
+</p>
 
-A lightweight, elegant Markdown editor that just opens a `.md` file and lets you write.
+<h1 align="center">Slate</h1>
+
+<p align="center">A lightweight, elegant Markdown editor that just opens a <code>.md</code> file and lets you write.</p>
+
+<p align="center">
+  <img src="assets/screenshot-night.png" width="720" alt="Slate editing a Markdown document" />
+</p>
 
 No vault. No sign-in. No 150 MB Electron bundle. Slate opens a single Markdown file —
 including straight from Finder's **Open With** — renders it inline as you type, and gets out
@@ -34,6 +42,13 @@ like a programmer. Notion wants your file on its servers. Slate just wants to op
 | ⇧⌘L | Toggle Paper / Night |
 | ⇧⌘F | Focus mode (dim all but the current line) |
 | ⇧⌘T | Typewriter scrolling |
+
+## Install
+
+Grab the `.dmg` from [Releases](../../releases), drag Slate to Applications, and open it.
+
+> Slate isn't notarized with an Apple Developer ID yet, so on first launch macOS Gatekeeper
+> will warn you. **Right-click the app → Open**, then confirm — you only need to do this once.
 
 ## Develop
 

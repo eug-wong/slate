@@ -16,6 +16,17 @@ fn write_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| e.to_string())
 }
 
+/// Open a URL in the user's default browser (Cmd-click on a rendered link).
+#[tauri::command]
+fn open_url(url: String) {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
+}
+
 /// Returns (and clears) any file path queued from launch, so the frontend can open it on boot.
 #[tauri::command]
 fn take_pending_file(state: tauri::State<'_, PendingFile>) -> Option<String> {
@@ -88,6 +99,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             read_file,
             write_file,
+            open_url,
             take_pending_file,
             write_snapshot,
             read_snapshot,

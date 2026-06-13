@@ -12,6 +12,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { GFM } from "@lezer/markdown";
 import { livePreview } from "./livepreview";
 import { markdownInputRules } from "./inputrules";
+import { linkClick } from "./links";
 
 /* The editor's own look. Everything references the CSS variables defined in
    styles.css, so flipping Paper <-> Night needs no editor reconfiguration. */
@@ -113,6 +114,7 @@ export function createEditor(opts: EditorOptions): EditorView {
     placeholder("Start writing…  (⌘K for commands)"),
     markdown({ base: markdownLanguage, extensions: [GFM] }),
     livePreview,
+    linkClick,
     markdownInputRules(),
     keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
     slateTheme,

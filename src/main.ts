@@ -1,7 +1,9 @@
 import { EditorView, keymap } from "@codemirror/view";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { createEditor } from "./editor/setup";
+import { setSmartTypography, smartTypographyEnabled } from "./editor/inputrules";
 import { Files } from "./files";
 import { initTheme, toggleTheme } from "./ui/theme";
 import { isPaletteOpen, openPalette, type PaletteCommand } from "./ui/palette";
@@ -86,6 +88,14 @@ function commandPalette() {
       hint: "⇧⌘T",
       run: () => (toggleTypewriter(), focusEditor()),
     },
+    {
+      title: smartTypographyEnabled() ? "Smart Typography: On → Off" : "Smart Typography: Off → On",
+      run: () => {
+        setSmartTypography(!smartTypographyEnabled());
+        showStatus(smartTypographyEnabled() ? "Smart typography on" : "Smart typography off");
+        focusEditor();
+      },
+    },
     { title: "Word Count", run: () => (revealStatus(), focusEditor()) },
   ];
   openPalette(cmds, focusEditor);
@@ -133,6 +143,10 @@ async function boot() {
   window.addEventListener("blur", () => files.flushOnBlur());
 
   view.focus();
+
+  // Reveal the window only now — after first paint, fonts, and any file load —
+  // so the user never sees a blank/loading frame.
+  await getCurrentWindow().show();
 }
 
 void boot();
