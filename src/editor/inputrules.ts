@@ -1,5 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
-import { type Extension } from "@codemirror/state";
+import { type EditorState, type Extension } from "@codemirror/state";
 import { type Command, EditorView, keymap } from "@codemirror/view";
 
 /* Pressing Enter inside a list/quote continues it; on an empty item it exits. */
@@ -41,6 +41,50 @@ const continueList: Command = (view) => {
     selection: { anchor: range.head + insert.length },
     userEvent: "input.list",
   });
+  return true;
+};
+
+/* Tab / Shift-Tab nest and un-nest list items (and fall through to normal
+   indentation when the line isn't a list item). */
+const LIST_LINE = /^(\s*)([-*+]|\d+[.)])(\s)/;
+const INDENT = "  ";
+
+function selectedListLines(state: EditorState) {
+  const out: { from: number; text: string }[] = [];
+  const seen = new Set<number>();
+  for (const r of state.selection.ranges) {
+    const a = state.doc.lineAt(r.from).number;
+    const b = state.doc.lineAt(r.to).number;
+    for (let n = a; n <= b; n++) {
+      if (seen.has(n)) continue;
+      seen.add(n);
+      const line = state.doc.line(n);
+      if (LIST_LINE.test(line.text)) out.push({ from: line.from, text: line.text });
+    }
+  }
+  return out;
+}
+
+const indentList: Command = (view) => {
+  const lines = selectedListLines(view.state);
+  if (lines.length === 0) return false;
+  view.dispatch({
+    changes: lines.map((l) => ({ from: l.from, insert: INDENT })),
+    userEvent: "input.indent",
+  });
+  return true;
+};
+
+const outdentList: Command = (view) => {
+  const lines = selectedListLines(view.state);
+  if (lines.length === 0) return false;
+  const changes = [];
+  for (const l of lines) {
+    const m = /^( {1,2}|\t)/.exec(l.text);
+    if (m) changes.push({ from: l.from, to: l.from + m[0].length });
+  }
+  if (changes.length === 0) return false;
+  view.dispatch({ changes, userEvent: "delete.outdent" });
   return true;
 };
 
@@ -128,7 +172,11 @@ const smartTypography = EditorView.inputHandler.of((view, from, to, text) => {
 
 export function markdownInputRules(): Extension {
   return [
-    keymap.of([{ key: "Enter", run: continueList }]),
+    keymap.of([
+      { key: "Enter", run: continueList },
+      { key: "Tab", run: indentList },
+      { key: "Shift-Tab", run: outdentList },
+    ]),
     wrapSelection,
     smartTypography,
     smartPaste,

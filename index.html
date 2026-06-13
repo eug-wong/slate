@@ -9,8 +9,9 @@
   </head>
 
   <body>
-    <!-- Draggable region behind the macOS traffic lights -->
-    <div class="titlebar" data-tauri-drag-region></div>
+    <!-- Draggable region behind the macOS traffic lights (handled in main.ts;
+         data-tauri-drag-region alone stops working once the webview has focus) -->
+    <div class="titlebar" id="titlebar"></div>
 
     <div id="editor" class="editor"></div>
 

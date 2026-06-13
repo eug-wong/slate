@@ -13,6 +13,16 @@ import { isPaletteOpen, openPalette, type PaletteCommand } from "./ui/palette";
 
 initTheme();
 
+// Make the top strip drag the window. data-tauri-drag-region stops working once
+// the webview is focused on macOS, so call startDragging() explicitly.
+const titlebar = document.getElementById("titlebar");
+titlebar?.addEventListener("mousedown", (e) => {
+  if (e.button !== 0) return;
+  const win = getCurrentWindow();
+  if (e.detail === 2) void win.toggleMaximize();
+  else void win.startDragging();
+});
+
 const parent = document.getElementById("editor")!;
 const statusFile = document.getElementById("status-file")!;
 const statusSaved = document.getElementById("status-saved")!;
