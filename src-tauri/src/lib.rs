@@ -76,6 +76,72 @@ fn first_file_arg(args: &[String]) -> Option<String> {
         .cloned()
 }
 
+/// Build the native macOS menu. Custom items carry no accelerator (the keys are owned by the
+/// editor's keymap); clicking them emits a `menu` event the frontend maps to a command.
+fn build_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem, SubmenuBuilder};
+    let item = |id: &str, label: &str| MenuItemBuilder::with_id(id, label).build(app);
+
+    let app_menu = SubmenuBuilder::new(app, "Slate")
+        .item(&PredefinedMenuItem::about(app, None, None)?)
+        .separator()
+        .item(&PredefinedMenuItem::hide(app, None)?)
+        .item(&PredefinedMenuItem::quit(app, None)?)
+        .build()?;
+
+    let file = SubmenuBuilder::new(app, "File")
+        .item(&item("file.new", "New  ⌘N")?)
+        .item(&item("file.open", "Open…  ⌘O")?)
+        .separator()
+        .item(&item("file.save", "Save  ⌘S")?)
+        .item(&item("file.saveAs", "Save As…  ⇧⌘S")?)
+        .separator()
+        .item(&PredefinedMenuItem::close_window(app, None)?)
+        .build()?;
+
+    let edit = SubmenuBuilder::new(app, "Edit")
+        .item(&item("edit.undo", "Undo  ⌘Z")?)
+        .item(&item("edit.redo", "Redo  ⇧⌘Z")?)
+        .separator()
+        .item(&PredefinedMenuItem::cut(app, None)?)
+        .item(&PredefinedMenuItem::copy(app, None)?)
+        .item(&PredefinedMenuItem::paste(app, None)?)
+        .item(&item("edit.selectAll", "Select All  ⌘A")?)
+        .build()?;
+
+    let format = SubmenuBuilder::new(app, "Format")
+        .item(&item("format.bold", "Bold  ⌘B")?)
+        .item(&item("format.italic", "Italic  ⌘I")?)
+        .item(&item("format.code", "Code  ⌘E")?)
+        .item(&item("format.link", "Link…  ⇧⌘K")?)
+        .separator()
+        .item(&item("format.h1", "Heading 1  ⌘1")?)
+        .item(&item("format.h2", "Heading 2  ⌘2")?)
+        .item(&item("format.h3", "Heading 3  ⌘3")?)
+        .item(&item("format.paragraph", "Paragraph  ⌘0")?)
+        .separator()
+        .item(&item("format.bullet", "Bullet List  ⇧⌘8")?)
+        .item(&item("format.ordered", "Ordered List  ⇧⌘7")?)
+        .item(&item("format.quote", "Quote  ⇧⌘9")?)
+        .build()?;
+
+    let view = SubmenuBuilder::new(app, "View")
+        .item(&item("view.palette", "Command Palette…  ⌘K")?)
+        .separator()
+        .item(&item("view.theme", "Toggle Theme  ⇧⌘L")?)
+        .item(&item("view.focus", "Focus Mode  ⇧⌘F")?)
+        .item(&item("view.typewriter", "Typewriter Scrolling  ⇧⌘T")?)
+        .build()?;
+
+    let help = SubmenuBuilder::new(app, "Help")
+        .item(&item("help.shortcuts", "Keyboard Shortcuts  ⌘/")?)
+        .build()?;
+
+    MenuBuilder::new(app)
+        .items(&[&app_menu, &file, &edit, &format, &view, &help])
+        .build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default();
@@ -95,6 +161,13 @@ pub fn run() {
 
     builder
         .plugin(tauri_plugin_dialog::init())
+        .menu(|handle| build_menu(handle))
+        .on_menu_event(|app, event| {
+            let id = event.id().0.clone();
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.emit("menu", id);
+            }
+        })
         .manage(PendingFile::default())
         .invoke_handler(tauri::generate_handler![
             read_file,

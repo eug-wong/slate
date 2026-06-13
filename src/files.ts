@@ -27,6 +27,7 @@ export class Files {
   constructor(
     private host: FileHost,
     private onStatus: (text: string) => void,
+    private onFile: (name: string | null, dirty: boolean) => void = () => {},
   ) {}
 
   get dirty(): boolean {
@@ -44,6 +45,7 @@ export class Files {
     const name = this.path ? basename(this.path) : "Untitled";
     const dot = this.dirty ? "• " : "";
     void getCurrentWindow().setTitle(`${dot}${name} — Slate`);
+    this.onFile(this.path ? basename(this.path) : null, this.dirty);
   }
 
   private scheduleAutosave() {

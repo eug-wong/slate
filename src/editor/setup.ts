@@ -13,6 +13,7 @@ import { GFM } from "@lezer/markdown";
 import { livePreview } from "./livepreview";
 import { markdownInputRules } from "./inputrules";
 import { linkClick } from "./links";
+import { selectionToolbar } from "./selection-toolbar";
 
 /* The editor's own look. Everything references the CSS variables defined in
    styles.css, so flipping Paper <-> Night needs no editor reconfiguration. */
@@ -115,6 +116,7 @@ export function createEditor(opts: EditorOptions): EditorView {
     markdown({ base: markdownLanguage, extensions: [GFM] }),
     livePreview,
     linkClick,
+    selectionToolbar,
     markdownInputRules(),
     keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
     slateTheme,
